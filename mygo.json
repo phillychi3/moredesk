@@ -2,5 +2,9 @@
   "name": "MoreDesk",
   "identifier": "com.cloudowo.moredesk",
   "version": "0.1.0",
-  "out": "build"
+  "out": "build",
+  "updates": {
+    "publicKey": "koNIvPL5QrIAHeWY+iUSU+K1fW88wp37Wk4sEFWA+h4=",
+    "github": "phillychi3/moredesk"
+  }
 }

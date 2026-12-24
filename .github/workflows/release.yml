@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      # mygo 上傳時固定使用 v<版本> 的 release，tag 格式不符會傳錯地方
+      - name: Check tag
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::tag 必須是 v1.2.3 的格式，目前是 $TAG"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      # 版本號取自 release 的 tag；安裝檔、簽章過的更新檔與更新資訊由 mygo 上傳
+      - name: Build and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: go tool mygo build -platform windows/amd64 -version "$env:TAG" -upload
+
+      # .mygo-files 讓免安裝版更新時能清掉舊版的檔案
+      - name: Upload portable zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = "build/windows-amd64"
+          $zip = "build/moredesk-$($env:TAG.Substring(1))-windows-amd64-portable.zip"
+          Compress-Archive -Path "$dir/MoreDesk.exe", "$dir/icon.png", "$dir/.mygo-files" -DestinationPath $zip
+          gh release upload $env:TAG $zip --clobber
