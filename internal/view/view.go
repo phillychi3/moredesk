@@ -9,6 +9,11 @@ import (
 	"phillychi3/moredesk/internal/core"
 )
 
+const (
+	authorURL = "https://github.com/phillychi3"
+	mygoURL   = "https://github.com/egoist/mygo"
+)
+
 func (a *App) View(c *ui.Context) {
 	c.SetTheme(retroTheme)
 	if a.pendingNote != "" {
@@ -107,6 +112,10 @@ func (a *App) sidebar(c *ui.Context) {
 		ui.Row(c).Shrink(0).Gap(6).Wrap().Justify(ui.Center).Children(func() {
 			sticker(c, "MyGo 製造", black, lime)
 			sticker(c, "拒絕垃圾", yellow, ink)
+		})
+		ui.Row(c).Shrink(0).Padding(4, 8).Justify(ui.SpaceBetween).Background(paper).Border(2, ink).Children(func() {
+			link(c, "作者 GitHub").Tooltip(authorURL).OnClick(func() { a.openURL(authorURL) })
+			link(c, "MyGo GitHub").Tooltip(mygoURL).OnClick(func() { a.openURL(mygoURL) })
 		})
 	})
 }

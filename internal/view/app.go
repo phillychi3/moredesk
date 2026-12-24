@@ -32,6 +32,7 @@ type SettingsStore interface {
 type Shell interface {
 	PickFolders() ([]string, error)
 	Reveal(path string)
+	OpenURL(url string) error
 }
 
 type Window interface {
@@ -181,6 +182,12 @@ func (a *App) addFolders() {
 			}
 		})
 	}()
+}
+
+func (a *App) openURL(url string) {
+	if err := a.deps.Shell.OpenURL(url); err != nil {
+		a.pendingNote = "無法開啟連結：" + err.Error()
+	}
 }
 
 func (a *App) removeRoot(path string) {

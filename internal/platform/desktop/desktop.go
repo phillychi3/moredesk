@@ -10,3 +10,5 @@ func (Shell) PickFolders() ([]string, error) {
 }
 
 func (Shell) Reveal(path string) { mygo.Shell.ShowItemInFolder(path) }
+
+func (Shell) OpenURL(url string) error { return mygo.Shell.OpenExternal(url) }

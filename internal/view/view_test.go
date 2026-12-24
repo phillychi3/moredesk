@@ -56,10 +56,28 @@ type memStore struct{ s settings.Settings }
 func (m *memStore) Load() (settings.Settings, error) { return m.s, nil }
 func (m *memStore) Save(s settings.Settings) error   { m.s = s; return nil }
 
-type fakeShell struct{}
+type fakeShell struct{ opened *[]string }
 
 func (fakeShell) PickFolders() ([]string, error) { return []string{`D:\work`}, nil }
 func (fakeShell) Reveal(string)                  {}
+func (s fakeShell) OpenURL(url string) error {
+	*s.opened = append(*s.opened, url)
+	return nil
+}
+
+func TestGitHubLinks(t *testing.T) {
+	h := start(t, &fakeEngine{}, &memStore{})
+	var opened []string
+	h.app.deps.Shell = fakeShell{opened: &opened}
+	h.snapshot("links")
+	h.Tester = ui.NewTester(h.app.View, 760, 520) // 視窗的最小尺寸
+	h.snapshot("links-min")
+	h.click("作者 GitHub")
+	h.click("MyGo GitHub")
+	if want := []string{"https://github.com/phillychi3", "https://github.com/egoist/mygo"}; !slices.Equal(opened, want) {
+		t.Fatalf("開啟了 %q，應為 %q", opened, want)
+	}
+}
 
 type fakeVolumes struct{}
 
@@ -430,8 +448,7 @@ func TestOnlyCategoriesScroll(t *testing.T) {
 		return a.Bounds.Y
 	}
 	button, title, category := y("開始掃描"), y("分類"), y("Rust")
-	h.Scroll(80, 200, 0, 40)
-	h.Scroll(80, 260, 0, 40)
+	h.Scroll(80, title+40, 0, 40) // 標題下方的分類清單
 	h.Frame()
 	h.snapshot("scrolled")
 	if y("開始掃描") != button || y("分類") != title {
